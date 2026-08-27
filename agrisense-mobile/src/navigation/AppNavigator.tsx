@@ -7,7 +7,8 @@ import { HistoryScreen } from '../screens/HistoryScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { InfoScreen } from '../screens/InfoScreen';
 import { PredictScreen } from '../screens/PredictScreen';
-import { RecommendScreen } from '../screens/RecommendScreen';
+import { RecommendCropsScreen } from '../screens/RecommendCropsScreen';
+import { RecommendResultsScreen } from '../screens/RecommendResultsScreen';
 import { colors } from '../theme';
 import type { MainTabParamList, RootStackParamList } from './types';
 
@@ -61,7 +62,8 @@ export function AppNavigator() {
         }}
       >
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
-        <Stack.Screen name="Recommend" component={RecommendScreen} options={{ title: 'Recommend Crops' }} />
+        <Stack.Screen name="Recommend" component={RecommendCropsScreen} options={{ title: 'Recommend Crops' }} />
+        <Stack.Screen name="RecommendResults" component={RecommendResultsScreen} options={{ title: 'Recommended Crops' }} />
         <Stack.Screen name="Predict" component={PredictScreen} options={{ title: 'Predict Yield' }} />
       </Stack.Navigator>
     </NavigationContainer>
