@@ -1,24 +1,28 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text } from 'react-native';
+import type { ComponentProps } from 'react';
 
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { InfoScreen } from '../screens/InfoScreen';
-import { PredictScreen } from '../screens/PredictScreen';
+import { PredictYieldScreen } from '../screens/PredictYieldScreen';
 import { RecommendCropsScreen } from '../screens/RecommendCropsScreen';
 import { RecommendResultsScreen } from '../screens/RecommendResultsScreen';
+import { YieldResultScreen } from '../screens/YieldResultScreen';
 import { colors } from '../theme';
 import type { MainTabParamList, RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-const tabIcons: Record<keyof MainTabParamList, string> = {
-  Home: '⌂',
-  History: '◷',
-  Info: 'ⓘ',
+type IoniconName = ComponentProps<typeof Ionicons>['name'];
+
+const tabIcons: Record<keyof MainTabParamList, { active: IoniconName; inactive: IoniconName }> = {
+  Home: { active: 'home', inactive: 'home-outline' },
+  History: { active: 'time', inactive: 'time-outline' },
+  Info: { active: 'information-circle', inactive: 'information-circle-outline' },
 };
 
 function MainTabs() {
@@ -36,10 +40,12 @@ function MainTabs() {
           backgroundColor: colors.white,
           borderTopColor: colors.border,
         },
-        tabBarIcon: ({ color, focused }) => (
-          <Text style={{ color, fontSize: 24, fontWeight: focused ? '800' : '500' }}>
-            {tabIcons[route.name]}
-          </Text>
+        tabBarIcon: ({ color, focused, size }) => (
+          <Ionicons
+            name={focused ? tabIcons[route.name].active : tabIcons[route.name].inactive}
+            color={color}
+            size={size}
+          />
         ),
       })}
     >
@@ -64,7 +70,8 @@ export function AppNavigator() {
         <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen name="Recommend" component={RecommendCropsScreen} options={{ title: 'Recommend Crops' }} />
         <Stack.Screen name="RecommendResults" component={RecommendResultsScreen} options={{ title: 'Recommended Crops' }} />
-        <Stack.Screen name="Predict" component={PredictScreen} options={{ title: 'Predict Yield' }} />
+        <Stack.Screen name="Predict" component={PredictYieldScreen} options={{ title: 'Predict Yield' }} />
+        <Stack.Screen name="YieldResult" component={YieldResultScreen} options={{ title: 'Prediction Result' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

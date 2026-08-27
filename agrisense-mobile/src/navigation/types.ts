@@ -5,6 +5,7 @@ export type RootStackParamList = {
   Recommend: undefined;
   RecommendResults: { recommendations: CropRecommendationItem[] };
   Predict: undefined;
+  YieldResult: { yieldKgHa: number; crop: string; category: string; district: string; season: string };
 };
 
 export type MainTabParamList = {
