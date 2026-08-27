@@ -4,17 +4,22 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionCard } from '../components/ActionCard';
+import { useMetadata } from '../context/MetadataContext';
+import { useApiHealth } from '../hooks/useApiHealth';
 import type { RootStackParamList } from '../navigation/types';
 import { colors, radii, spacing } from '../theme';
 
-const quickInfo = [
-  { value: '42', label: 'Crops' },
-  { value: '25', label: 'Districts' },
-  { value: '6', label: 'Categories' },
-];
-
 export function HomeScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { metadata, loading } = useMetadata();
+  const { status } = useApiHealth();
+  const summary = metadata?.summary;
+  const quickInfo = [
+    { value: summary?.crops ?? summary?.total_crops ?? metadata?.crops.length ?? 42, label: 'Crops' },
+    { value: summary?.districts ?? summary?.total_districts ?? metadata?.districts.length ?? 25, label: 'Districts' },
+    { value: summary?.categories ?? summary?.total_categories ?? metadata?.categories.length ?? 6, label: 'Categories' },
+  ];
+  const statusLabel = status === 'checking' ? 'Checking' : status === 'online' ? 'Online' : 'Offline';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -29,9 +34,9 @@ export function HomeScreen() {
             </View>
             <Text style={styles.tagline}>Smart farming assistant</Text>
           </View>
-          <View style={styles.statusBadge}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>Online</Text>
+          <View style={styles.statusBadge} accessibilityLabel={`API status: ${statusLabel}`}>
+            <View style={[styles.statusDot, status === 'offline' && styles.statusDotOffline, status === 'checking' && styles.statusDotChecking]} />
+            <Text style={styles.statusText}>{statusLabel}</Text>
           </View>
         </View>
 
@@ -61,7 +66,7 @@ export function HomeScreen() {
         <View style={styles.infoCard}>
           {quickInfo.map((item, index) => (
             <View key={item.label} style={[styles.infoItem, index < quickInfo.length - 1 && styles.infoDivider]}>
-              <Text style={styles.infoValue}>{item.value}</Text>
+              <Text style={styles.infoValue}>{loading && !metadata ? '--' : String(item.value)}</Text>
               <Text style={styles.infoLabel}>{item.label}</Text>
             </View>
           ))}
@@ -82,6 +87,8 @@ const styles = StyleSheet.create({
   tagline: { color: colors.textMuted, fontSize: 13, marginTop: spacing.xs, marginLeft: 44 },
   statusBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 },
   statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.online, marginRight: 6 },
+  statusDotOffline: { backgroundColor: '#DC2626' },
+  statusDotChecking: { backgroundColor: colors.tabInactive },
   statusText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
   greeting: { marginTop: 42, marginBottom: spacing.lg },
   greetingTitle: { color: colors.text, fontSize: 27, fontWeight: '800', letterSpacing: -0.4 },
