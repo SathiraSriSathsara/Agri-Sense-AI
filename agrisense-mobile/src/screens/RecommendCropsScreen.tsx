@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { GrowingConditionsForm, INITIAL_GROWING_VALUES } from '../components/GrowingConditionsForm';
 import type { RootStackParamList } from '../navigation/types';
 import { recommendCrops } from '../services/api';
+import { createHistoryId, saveHistory } from '../services/historyStorage';
 import { colors, radii, spacing } from '../theme';
 import { toRecommendationPayload, validateGrowingConditions, type GrowingConditionValues } from '../utils/validation';
 
@@ -21,10 +22,12 @@ export function RecommendCropsScreen({ navigation }: Props) {
     const validationErrors = validateGrowingConditions(values);
     setErrors(validationErrors); setApiError(null);
     if (validationErrors.length) return;
+    const payload = toRecommendationPayload(values);
     setSubmitting(true);
     try {
-      const response = await recommendCrops(toRecommendationPayload(values));
+      const response = await recommendCrops(payload);
       if (!response.recommendations?.length) { setApiError('The prediction service returned no crop recommendations. Please try again.'); return; }
+      await saveHistory({ id: createHistoryId(), type: 'crop_recommendation', createdAt: new Date().toISOString(), input: payload, result: response });
       navigation.navigate('RecommendResults', { recommendations: response.recommendations.slice(0, 3) });
     } catch (error) {
       console.error('Crop recommendation request failed:', error);

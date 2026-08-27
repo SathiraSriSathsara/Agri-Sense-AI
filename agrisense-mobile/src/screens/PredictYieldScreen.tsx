@@ -8,6 +8,7 @@ import { Selector } from '../components/Selector';
 import { useMetadata } from '../context/MetadataContext';
 import type { RootStackParamList } from '../navigation/types';
 import { predictYield } from '../services/api';
+import { createHistoryId, saveHistory } from '../services/historyStorage';
 import { colors } from '../theme';
 import type { YieldPredictionRequest } from '../types/api';
 import { FALLBACK_CROPS_BY_CATEGORY } from '../utils/fallbackMetadata';
@@ -43,6 +44,13 @@ export function PredictYieldScreen({ navigation }: Props) {
       const response = await predictYield(payload);
       const yieldKgHa = response.predicted_yield_kg_ha ?? response.expected_yield_kg_ha ?? response.predicted_yield ?? response.expected_yield;
       if (typeof yieldKgHa !== 'number' || !Number.isFinite(yieldKgHa)) { setApiError('The prediction service did not return a valid yield. Please try again.'); return; }
+      await saveHistory({
+        id: createHistoryId(),
+        type: 'yield_prediction',
+        createdAt: new Date().toISOString(),
+        input: payload,
+        result: { predicted_yield_kg_ha: yieldKgHa, predicted_yield_tonnes_ha: yieldKgHa / 1000 },
+      });
       navigation.navigate('YieldResult', { yieldKgHa, crop, category, district: conditions.district, season: conditions.season });
     } catch (error) {
       console.error('Yield prediction request failed:', error);
